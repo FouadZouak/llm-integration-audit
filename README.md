@@ -6,24 +6,35 @@ It answers one practical question before a release: **is this AI integration rea
 
 ## What it checks
 
-The audit follows five questions. Each one is checked against the real code and configuration, with file and line as evidence.
+The audit follows five questions and two cross-cutting checks. Each control is checked against the real code and configuration, with file and line as evidence.
 
-| # | Question | Examples of what is checked |
+| # | Area | Examples of what is checked |
 |---|---|---|
 | 1 | Who is calling? | Key kept server-side, identity taken from the session or a verified token, one key per tenant, rotation, per-tenant limits |
-| 2 | What may be sent? | The assembled request (system prompt, user text, retrieved records, tool results), sensitive values, masking before the call |
+| 2 | What may be sent, and what comes in with it? | The assembled request, sensitive values, masking, prompt injection from untrusted content, streaming |
 | 3 | Where does it go and what do we keep? | Processing region, provider storage, our own copies in logs, traces, queues and caches |
 | 4 | Does it still behave? | Prompt versioning and ownership, test set with a baseline, pinned model, staged rollout and rollback |
 | 5 | What happens when it breaks? | Stop reason handling, JSON validation, timeouts, retry rules, visible fallback, thresholds with owners |
+| A | What can the model do? | Tool permissions, argument validation, human confirmation, agent loop limits, MCP servers exposed or used |
+| B | What does it cost? | Spending limits, prompt caching, batch, model choice per task, unbounded loops and history |
 
 It also includes checks specific to PHP and MySQL applications (including PHPRunner projects).
 
+## Two modes
+
+- **Quick check**: ten critical controls, for a fast go / no-go.
+- **Full audit**: everything above. This is the default.
+
 ## What you get
 
-1. An inventory of every call site: purpose, key source, model ID, prompt location, what is logged.
-2. A three-line verdict: ready, ready with conditions, or not ready.
+1. A three-line verdict: mode run, then ready / ready with conditions / not ready, then the most important fix.
+2. An inventory of every call site: purpose, key source, model ID, prompt location, tools exposed, streaming, what is logged.
 3. A findings table with evidence, severity (critical, high, medium, low) and a fix for each finding.
-4. A "Not verified" section listing what could not be checked from the code.
+4. Corrected code, ready to paste, for every critical finding.
+5. The controls already in place, with file and line.
+6. A "Not verified" section listing what could not be checked from the code and where to check it.
+
+Every control is reported as present, absent or not verifiable, so "not found" is never confused with "missing".
 
 Fixes are sized to the application. The skill does not recommend building a central gateway for a single-team application.
 
@@ -51,6 +62,8 @@ Ask Claude in plain words, for example:
 - "Audit the LLM integration in this repository."
 - "Is our Claude integration ready for production?"
 - "Review how this app calls the API after last week's incident."
+- "Quick check: can this agent be abused through the emails it reads?"
+- "Security review of our MCP server."
 
 ## Repository layout
 
